@@ -1,5 +1,10 @@
 # FinRunway.ai — Interactive Burn Rate & Unit Economics Simulator
 
+![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.0-green?logo=flask&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-4.4-FF6384?logo=chartdotjs&logoColor=white)
+![Deployed on Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7?logo=render&logoColor=white)
+
 **Live Demo:** `https://finrunway-ai.onrender.com`
 
 ![FinRunway.ai Dashboard](screenshots/dashboard.png)
