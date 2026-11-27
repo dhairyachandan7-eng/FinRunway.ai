@@ -1,6 +1,8 @@
 # FinRunway.ai — Interactive Burn Rate & Unit Economics Simulator
 
-**Live Demo:** `https://finrunway-ai.onrender.com` *(Replace with your Render URL after deployment)*
+**Live Demo:** `https://finrunway-ai.onrender.com`
+
+![FinRunway.ai Dashboard](screenshots/dashboard.png)
 
 FinRunway.ai is a stateless financial modeling and runway forecasting web application built for startups, founders, and financial analysts. It translates SaaS unit economics and cash-flow sensitivity logic into real-time 24-month projections across Best, Base, and Worst case scenarios.
 
