@@ -1,1 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinRunway.ai | Interactive Burn Rate & Unit Economics Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/75 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-500/30">
+          FR
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">FinRunway<span class="text-emerald-400">.ai</span></h1>
+          <p class="text-xs text-slate-400">Interactive Burn Rate, Cash Runway &amp; Unit Economics Simulator</p>
+        </div>
+      </div>
+      <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        Stateless In-Memory Modeling
+      </span>
+    </div>
+  </header>
 
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Left Financial Inputs -->
+    <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl h-fit">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-base font-semibold text-white">Financial Assumptions</h2>
+        <button type="button" id="presetLeanBtn" class="text-xs text-emerald-400 hover:text-emerald-300 underline">
+          Load Lean Seed Preset
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-5">Models 24-month Best, Base, and Worst case cash trajectories in memory.</p>
+
+      <form id="financeForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Cash Balance ($)</label>
+            <input type="number" id="starting_cash" value="250000" min="0" step="1000" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Current MRR ($)</label>
+            <input type="number" id="starting_mrr" value="18000" min="0" step="500" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Fixed OpEx ($/mo)</label>
+            <input type="number" id="fixed_expenses" value="24000" min="0" step="500" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Variable COGS (%)</label>
+            <input type="number" id="variable_cost_pct" value="20" min="0" max="95" step="1" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Growth Spend ($/mo)</label>
+            <input type="number" id="monthly_marketing_spend" value="6000" min="0" step="250" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Avg ARPU ($/mo)</label>
+            <input type="number" id="arpu" value="150" min="1" step="5" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Customer CAC ($)</label>
+            <input type="number" id="cac" value="300" min="1" step="10" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Monthly Churn (%)</label>
+            <input type="number" id="monthly_churn_pct" value="4.5" min="0.1" max="50" step="0.1" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition shadow-lg shadow-emerald-600/20">
+          Run 24-Month Financial Projection
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Analytics & Charts -->
+    <section class="lg:col-span-8 space-y-6">
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Base Cash Runway</p>
+          <p id="kpiRunway" class="text-xl font-bold text-emerald-400 mt-1">--</p>
+          <p id="kpiBreakeven" class="text-[11px] text-slate-500 mt-1">Break-even: --</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Initial Net Burn</p>
+          <p id="kpiBurn" class="text-xl font-bold text-rose-400 mt-1">$--</p>
+          <p class="text-[11px] text-slate-500 mt-1">Monthly cash outflow</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">LTV : CAC Ratio</p>
+          <p id="kpiLtvCac" class="text-xl font-bold text-indigo-400 mt-1">--x</p>
+          <p id="kpiLtv" class="text-[11px] text-slate-500 mt-1">Gross LTV: $--</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-400">CAC Payback</p>
+          <p id="kpiPayback" class="text-xl font-bold text-amber-400 mt-1">-- mos</p>
+          <p class="text-[11px] text-slate-500 mt-1">Target: under 12 mos</p>
+        </div>
+      </div>
+
+      <!-- Multi-Scenario Cash Curve Chart -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-semibold text-white">24-Month Cash Runway Scenarios (Best vs. Base vs. Worst)</h3>
+            <p class="text-xs text-slate-400">Compares cash reserves under CAC, churn, and overhead sensitivity shifts</p>
+          </div>
+        </div>
+        <div class="h-64">
+          <canvas id="runwayChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Scenario Comparison Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-emerald-400">Best Case (-20% CAC, -25% Churn)</p>
+          <p id="bestEndingCash" class="text-lg font-bold text-white mt-1">$--</p>
+          <p id="bestMeta" class="text-xs text-slate-400 mt-1">Runway: -- | Ending MRR: $--</p>
+        </div>
+        <div class="bg-slate-900 border border-indigo-500/30 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-indigo-400">Base Case (Current Inputs)</p>
+          <p id="baseEndingCash" class="text-lg font-bold text-white mt-1">$--</p>
+          <p id="baseMeta" class="text-xs text-slate-400 mt-1">Runway: -- | Ending MRR: $--</p>
+        </div>
+        <div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-rose-400">Worst Case (+25% CAC, +30% Churn)</p>
+          <p id="worstEndingCash" class="text-lg font-bold text-white mt-1">$--</p>
+          <p id="worstMeta" class="text-xs text-slate-400 mt-1">Runway: -- | Ending MRR: $--</p>
+        </div>
+      </div>
+
+      <!-- Rule-Based Advisory Engine -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-rose-400 mb-3">Financial Risk Flags</h3>
+          <ul id="warningList" class="space-y-2 text-xs text-slate-300 leading-relaxed"></ul>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-emerald-400 mb-3">CFO Advisory Recommendations</h3>
+          <ul id="recList" class="space-y-2 text-xs text-slate-300 leading-relaxed"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let runwayChartInstance = null;
+
+    const formatCurrency = (val) => {
+      const sign = val < 0 ? "-" : "";
+      return `${sign}$${Math.abs(Math.round(val)).toLocaleString()}`;
+    };
+
+    document.getElementById("presetLeanBtn").addEventListener("click", () => {
+      document.getElementById("starting_cash").value = 400000;
+      document.getElementById("starting_mrr").value = 28000;
+      document.getElementById("fixed_expenses").value = 22000;
+      document.getElementById("variable_cost_pct").value = 15;
+      document.getElementById("monthly_marketing_spend").value = 8000;
+      document.getElementById("arpu").value = 200;
+      document.getElementById("cac").value = 450;
+      document.getElementById("monthly_churn_pct").value = 3.0;
+      runSimulation();
+    });
+
+    async function runSimulation(event) {
+      if (event) event.preventDefault();
+
+      const payload = {
+        starting_cash: document.getElementById("starting_cash").value,
+        starting_mrr: document.getElementById("starting_mrr").value,
+        fixed_expenses: document.getElementById("fixed_expenses").value,
+        variable_cost_pct: document.getElementById("variable_cost_pct").value,
+        monthly_marketing_spend: document.getElementById("monthly_marketing_spend").value,
+        arpu: document.getElementById("arpu").value,
+        cac: document.getElementById("cac").value,
+        monthly_churn_pct: document.getElementById("monthly_churn_pct").value,
+      };
+
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const json = await res.json();
+      if (json.status !== "success") return;
+
+      const { kpis, scenarios, advisory } = json.data;
+
+      document.getElementById("kpiRunway").textContent =
+        typeof kpis.base_runway === "number" ? `${kpis.base_runway} Mos` : kpis.base_runway;
+      document.getElementById("kpiBreakeven").textContent = `Break-even: ${kpis.base_breakeven}`;
+      document.getElementById("kpiBurn").textContent = `${formatCurrency(kpis.initial_net_burn)}/mo`;
+      document.getElementById("kpiLtvCac").textContent = `${kpis.ltv_cac_ratio}x`;
+      document.getElementById("kpiLtv").textContent = `Gross LTV: ${formatCurrency(kpis.ltv)}`;
+      document.getElementById("kpiPayback").textContent = `${kpis.cac_payback_months} mos`;
+
+      // Scenario summary cards
+      document.getElementById("bestEndingCash").textContent = `M24 Cash: ${formatCurrency(scenarios.best.ending_cash)}`;
+      document.getElementById("bestMeta").textContent =
+        `Runway: ${scenarios.best.runway_months} | End MRR: ${formatCurrency(scenarios.best.ending_mrr)}`;
+
+      document.getElementById("baseEndingCash").textContent = `M24 Cash: ${formatCurrency(scenarios.base.ending_cash)}`;
+      document.getElementById("baseMeta").textContent =
+        `Runway: ${scenarios.base.runway_months} | End MRR: ${formatCurrency(scenarios.base.ending_mrr)}`;
+
+      document.getElementById("worstEndingCash").textContent = `M24 Cash: ${formatCurrency(scenarios.worst.ending_cash)}`;
+      document.getElementById("worstMeta").textContent =
+        `Runway: ${scenarios.worst.runway_months} | End MRR: ${formatCurrency(scenarios.worst.ending_mrr)}`;
+
+      // Advisory lists
+      document.getElementById("warningList").innerHTML = advisory.warnings
+        .map(w => `<li class="flex gap-2"><span class="text-rose-400">•</span><span>${w}</span></li>`)
+        .join("");
+
+      document.getElementById("recList").innerHTML = advisory.recommendations
+        .map(r => `<li class="flex gap-2"><span class="text-emerald-400">•</span><span>${r}</span></li>`)
+        .join("");
+
+      // Render Chart.js curves
+      const monthLabels = Array.from({ length: 24 }, (_, i) => `M${i + 1}`);
+      const ctx = document.getElementById("runwayChart").getContext("2d");
+      if (runwayChartInstance) runwayChartInstance.destroy();
+
+      runwayChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: monthLabels,
+          datasets: [
+            {
+              label: "Best Case Cash ($)",
+              data: scenarios.best.cash_curve,
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.08)",
+              tension: 0.3,
+              borderWidth: 2,
+              pointRadius: 2
+            },
+            {
+              label: "Base Case Cash ($)",
+              data: scenarios.base.cash_curve,
+              borderColor: "#6366f1",
+              backgroundColor: "rgba(99, 102, 241, 0.12)",
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 2.5
+            },
+            {
+              label: "Worst Case Cash ($)",
+              data: scenarios.worst.cash_curve,
+              borderColor: "#f43f5e",
+              backgroundColor: "rgba(244, 63, 94, 0.08)",
+              borderDash: [5, 5],
+              tension: 0.3,
+              borderWidth: 2,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#cbd5e1", font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#94a3b8", font: { size: 11 } },
+              grid: { color: "rgba(51, 65, 85, 0.25)" }
+            },
+            y: {
+              ticks: {
+                color: "#94a3b8",
+                font: { size: 11 },
+                callback: (value) => "$" + (value / 1000).toFixed(0) + "k"
+              },
+              grid: { color: "rgba(51, 65, 85, 0.4)" }
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById("financeForm").addEventListener("submit", runSimulation);
+    window.addEventListener("DOMContentLoaded", () => runSimulation());
+  </script>
+</body>
+</html>
