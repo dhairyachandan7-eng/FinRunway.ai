@@ -15,6 +15,7 @@ FinRunway.ai is a stateless financial modeling and runway forecasting web applic
 
 ## Core Capabilities
 
+
 * **Multi-Scenario Cash Runway Engine:** Simulates 24 months of cash reserves, net burn rate, and break-even milestones across Best, Base, and Worst case sensitivity assumptions (CAC, churn, and fixed overhead variance).
 * **Unit Economics Calculator:** Automatically computes Gross Lifetime Value (LTV), LTV:CAC ratio, and CAC Payback Period in months.
 * **Rule-Based CFO Advisory Engine:** Flags sub-3.0x LTV:CAC ratios, payback periods exceeding 12 months, elevated churn, and sub-12-month cash runways with concrete cost-optimization actions.
