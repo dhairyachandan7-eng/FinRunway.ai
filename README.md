@@ -37,3 +37,4 @@ FinRunway.ai is a stateless financial modeling and runway forecasting web applic
         │
         ▼  JSON Curves & Advisory Insights
 [Multi-Line Cash Trajectory Visualization]
+
